@@ -1,0 +1,9 @@
+{
+  "name": "HAJARE ROYAL MEN'S WEAR Billing",
+  "short_name": "Hajare Billing",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#172c50",
+  "icons": []
+}

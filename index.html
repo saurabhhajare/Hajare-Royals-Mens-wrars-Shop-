@@ -1,0 +1,160 @@
+<!doctype html>
+<html lang="mr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#172c50">
+<link rel="manifest" href="manifest.webmanifest">
+<title>HAJARE ROYAL MEN'S WEAR - Billing</title>
+<style>
+:root{--navy:#172c50;--gold:#d7b46a;--bg:#f3f5f8;--ink:#182235}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);font-family:system-ui,-apple-system,"Noto Sans Devanagari",sans-serif;color:var(--ink)}
+header{background:var(--navy);color:white;padding:18px 16px 14px;text-align:center}
+header h1{font-size:21px;letter-spacing:1px;margin:0}header p{margin:5px 0 0;font-size:12px;color:#e8edf6}
+nav{display:flex;gap:7px;padding:10px;background:white;position:sticky;top:0;z-index:2;box-shadow:0 2px 8px #0001}
+nav button{flex:1;padding:10px 5px;border:0;border-radius:9px;background:#edf1f7;color:var(--navy);font-weight:700;font-size:12px}
+nav button.active{background:var(--navy);color:white}
+main{max-width:720px;margin:auto;padding:12px}
+.panel{background:white;border-radius:14px;padding:15px;margin-bottom:12px;box-shadow:0 2px 10px #13294b0c}
+h2{font-size:17px;margin:0 0 12px;color:var(--navy)}
+label{display:block;font-size:12px;font-weight:700;margin:9px 0 5px}
+input,select{width:100%;padding:12px;border:1px solid #d6dce6;border-radius:9px;font:inherit;background:white}
+.row{display:grid;grid-template-columns:1fr 1fr;gap:9px}
+button.primary,.action{background:var(--navy);color:white;border:0;border-radius:10px;padding:12px 14px;font-weight:700;font-size:14px}
+button.gold{background:var(--gold);color:#172235;border:0;border-radius:10px;padding:12px;font-weight:800}
+button.danger{background:#fff0f0;color:#a32222;border:1px solid #ffd1d1;border-radius:9px;padding:8px}
+button:disabled{opacity:.45}
+.full{width:100%;margin-top:10px}
+table{width:100%;border-collapse:collapse;font-size:13px}th,td{text-align:left;padding:9px 5px;border-bottom:1px solid #edf0f4}th{color:#5b6575}
+.right{text-align:right}.total{font-size:22px;font-weight:800;color:var(--navy)}
+.muted{font-size:12px;color:#697487}.hidden{display:none!important}
+.statgrid{display:grid;grid-template-columns:1fr 1fr;gap:9px}.stat{background:#f0f3f8;border-radius:10px;padding:12px}.stat b{display:block;font-size:20px;color:var(--navy)}
+.billhead{text-align:center;border-bottom:1px dashed #999;padding-bottom:10px}.billhead h2{margin:0;font-size:20px}.billfoot{text-align:center;font-size:12px;margin-top:15px}
+.actions{display:flex;gap:8px;flex-wrap:wrap}.actions button{flex:1;min-width:110px}
+.small{font-size:11px}
+@media print{
+ body{background:white}header,nav,.no-print,#newBillPanel,#historyPanel,#dashboardPanel,#customersPanel{display:none!important}
+ main{padding:0;max-width:none}.panel#printPanel{display:block!important;box-shadow:none;border:0;padding:0}
+ #printPanel .no-print{display:none!important}
+}
+</style>
+</head>
+<body>
+<header><h1>HAJARE ROYAL MEN'S WEAR</h1><p>माहिजळगाव, ता. कर्जत, जि. अहिल्यानगर</p></header>
+<nav class="no-print">
+<button class="active" data-tab="newBillPanel">नवीन बिल</button>
+<button data-tab="dashboardPanel">विक्री</button>
+<button data-tab="historyPanel">बिले</button>
+<button data-tab="customersPanel">ग्राहक</button>
+</nav>
+<main>
+<section id="newBillPanel" class="panel">
+<h2>नवीन बिल तयार करा</h2>
+<div class="row">
+<div><label>बिल नंबर</label><input id="billNo" readonly></div>
+<div><label>दिनांक</label><input id="billDate" type="date"></div>
+</div>
+<div class="row">
+<div><label>ग्राहकाचे नाव</label><input id="customer" placeholder="ग्राहकाचे नाव"></div>
+<div><label>मोबाईल नंबर</label><input id="mobile" inputmode="numeric" placeholder="मोबाईल नंबर"></div>
+</div>
+<hr style="border:0;border-top:1px solid #eee;margin:16px 0">
+<h2>वस्तू जोडा</h2>
+<label>वस्तूचे नाव</label><input id="itemName" placeholder="उदा. शर्ट / पँट / टी-शर्ट">
+<div class="row">
+<div><label>नग</label><input id="qty" type="number" min="1" value="1"></div>
+<div><label>प्रति नग दर (₹)</label><input id="price" type="number" min="0" step="0.01" placeholder="500"></div>
+</div>
+<button class="primary full" id="addItem">+ वस्तू बिलात जोडा</button>
+<div style="overflow-x:auto;margin-top:12px">
+<table><thead><tr><th>वस्तू</th><th>नग</th><th class="right">रक्कम</th><th></th></tr></thead><tbody id="cartRows"><tr><td colspan="4" class="muted">वस्तू जोडलेली नाही.</td></tr></tbody></table>
+</div>
+<div class="row">
+<div><label>डिस्काउंट (₹)</label><input id="discount" type="number" min="0" value="0"></div>
+<div><label>पेमेंट</label><select id="payment"><option>रोख</option><option>UPI</option><option>कार्ड</option><option>उधार</option></select></div>
+</div>
+<div style="display:flex;justify-content:space-between;margin-top:14px"><span>एकूण</span><b id="subtotal">₹0.00</b></div>
+<div style="display:flex;justify-content:space-between;margin-top:5px"><span>डिस्काउंट</span><b id="discountView">₹0.00</b></div>
+<div style="display:flex;justify-content:space-between;align-items:center;margin-top:9px;border-top:1px solid #eee;padding-top:12px"><b>अंतिम रक्कम</b><span class="total" id="grandTotal">₹0.00</span></div>
+<div class="actions no-print" style="margin-top:12px">
+<button class="gold" id="saveBill">बिल सेव्ह करा</button>
+<button class="primary" id="clearBill">नवीन / साफ करा</button>
+</div>
+<p class="muted no-print">बिल सेव्ह केल्यानंतर प्रिंट/PDF आणि WhatsApp शेअरचे पर्याय दिसतील.</p>
+</section>
+
+<section id="printPanel" class="panel hidden">
+<div id="printContent"></div>
+<div class="actions no-print" style="margin-top:14px">
+<button class="primary" id="printBtn">प्रिंट / PDF</button>
+<button class="gold" id="shareBtn">WhatsApp शेअर</button>
+<button class="action" id="backBtn">नवीन बिल</button>
+</div>
+</section>
+
+<section id="dashboardPanel" class="panel hidden">
+<h2>विक्रीचा हिशोब</h2>
+<div class="statgrid">
+<div class="stat"><span class="muted">आजची विक्री</span><b id="todaySales">₹0</b></div>
+<div class="stat"><span class="muted">आजची बिले</span><b id="todayCount">0</b></div>
+<div class="stat"><span class="muted">एकूण विक्री</span><b id="allSales">₹0</b></div>
+<div class="stat"><span class="muted">एकूण बिले</span><b id="allCount">0</b></div>
+</div>
+<p class="muted">हा रिपोर्ट या मोबाईल/ब्राउझरमध्ये सेव्ह झालेल्या बिलांवर आधारित आहे.</p>
+</section>
+
+<section id="historyPanel" class="panel hidden">
+<h2>जुनी बिले</h2><div id="historyList" class="muted">अजून बिले नाहीत.</div>
+</section>
+
+<section id="customersPanel" class="panel hidden">
+<h2>ग्राहकांची माहिती</h2><div id="customerList" class="muted">ग्राहकांची माहिती बिल सेव्ह झाल्यावर येथे दिसेल.</div>
+</section>
+<footer class="muted" style="text-align:center;padding:8px 0 22px">GST शिवाय साधे बिल • धन्यवाद! पुन्हा अवश्य भेट द्या.</footer>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+let cart=[], bills=JSON.parse(localStorage.getItem('hrmw_bills')||'[]'), lastSaved=null;
+const money=n=>'₹'+Number(n||0).toFixed(2);
+const today=()=>new Date().toISOString().slice(0,10);
+function nextNo(){return String((Math.max(0,...bills.map(b=>Number(b.no)||0))+1)).padStart(3,'0')}
+function setNo(){$('billNo').value=nextNo();$('billDate').value=today()}
+function totals(){let sub=cart.reduce((s,x)=>s+x.qty*x.price,0), d=Math.min(sub,Math.max(0,Number($('discount').value)||0));return {sub,d,total:sub-d}}
+function renderCart(){
+ $('cartRows').innerHTML=cart.length?cart.map((x,i)=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td class="right">${money(x.qty*x.price)}</td><td><button class="danger" onclick="removeItem(${i})">काढा</button></td></tr>`).join(''):'<tr><td colspan="4" class="muted">वस्तू जोडलेली नाही.</td></tr>';
+ let t=totals();$('subtotal').textContent=money(t.sub);$('discountView').textContent=money(t.d);$('grandTotal').textContent=money(t.total);
+}
+function esc(s){return String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+window.removeItem=i=>{cart.splice(i,1);renderCart()};
+$('addItem').onclick=()=>{let name=$('itemName').value.trim(),qty=Number($('qty').value),price=Number($('price').value);if(!name||qty<=0||price<0||!$('price').value){alert('वस्तूचे नाव, नग आणि दर भरा.');return}cart.push({name,qty,price});$('itemName').value='';$('qty').value=1;$('price').value='';renderCart()};
+$('discount').oninput=renderCart;
+$('clearBill').onclick=()=>{if(!confirm('सध्याचे बिल साफ करायचे?'))return;cart=[];$('customer').value='';$('mobile').value='';$('discount').value=0;$('payment').value='रोख';setNo();renderCart()};
+$('saveBill').onclick=()=>{
+ if(!cart.length){alert('किमान एक वस्तू जोडा.');return}
+ let t=totals();if(t.total<=0){alert('अंतिम रक्कम शून्य आहे.');return}
+ let bill={no:$('billNo').value,date:$('billDate').value,customer:$('customer').value.trim()||'रोख ग्राहक',mobile:$('mobile').value.trim(),items:cart.map(x=>({...x})),subtotal:t.sub,discount:t.d,total:t.total,payment:$('payment').value,created:Date.now()};
+ bills.push(bill);localStorage.setItem('hrmw_bills',JSON.stringify(bills));lastSaved=bill;showBill(bill);refresh();
+};
+function showBill(b){
+ $('newBillPanel').classList.add('hidden');$('printPanel').classList.remove('hidden');
+ $('printContent').innerHTML=`<div class="billhead"><h2>HAJARE ROYAL MEN'S WEAR</h2><div>माहिजळगाव, ता. कर्जत, जि. अहिल्यानगर</div><b>साधे बिल (GST शिवाय)</b></div>
+ <p><b>बिल नं.:</b> ${esc(b.no)} &nbsp; <b>दिनांक:</b> ${esc(b.date)}</p><p><b>ग्राहक:</b> ${esc(b.customer)}<br><b>मोबाईल:</b> ${esc(b.mobile||'—')}</p>
+ <table><thead><tr><th>वस्तू</th><th>नग</th><th>दर</th><th class="right">रक्कम</th></tr></thead><tbody>${b.items.map(x=>`<tr><td>${esc(x.name)}</td><td>${x.qty}</td><td>${money(x.price)}</td><td class="right">${money(x.qty*x.price)}</td></tr>`).join('')}</tbody></table>
+ <p style="text-align:right">एकूण: <b>${money(b.subtotal)}</b><br>डिस्काउंट: <b>${money(b.discount)}</b></p><h2 style="text-align:right">देय रक्कम: ${money(b.total)}</h2><p><b>पेमेंट:</b> ${esc(b.payment)}</p><div class="billfoot">धन्यवाद! पुन्हा अवश्य भेट द्या.</div>`;
+}
+$('printBtn').onclick=()=>window.print();
+$('shareBtn').onclick=()=>{let b=lastSaved;if(!b)return;let msg=`HAJARE ROYAL MEN'S WEAR\nबिल नं.: ${b.no}\nदिनांक: ${b.date}\nग्राहक: ${b.customer}\n${b.items.map(x=>`${x.name} ${x.qty} x ${money(x.price)} = ${money(x.qty*x.price)}`).join('\n')}\nएकूण: ${money(b.subtotal)}\nडिस्काउंट: ${money(b.discount)}\nअंतिम रक्कम: ${money(b.total)}\nधन्यवाद!`;window.open('https://wa.me/?text='+encodeURIComponent(msg),'_blank')};
+$('backBtn').onclick=()=>{ $('printPanel').classList.add('hidden');$('newBillPanel').classList.remove('hidden');cart=[];$('customer').value='';$('mobile').value='';$('discount').value=0;setNo();renderCart();};
+function refresh(){
+ let td=today(),tod=bills.filter(b=>b.date===td),sum=a=>a.reduce((s,b)=>s+b.total,0);
+ $('todaySales').textContent=money(sum(tod));$('todayCount').textContent=tod.length;$('allSales').textContent=money(sum(bills));$('allCount').textContent=bills.length;
+ $('historyList').innerHTML=bills.length?[...bills].reverse().map(b=>`<div class="panel" style="padding:10px;margin:8px 0"><b>बिल #${esc(b.no)} — ${money(b.total)}</b><div class="muted">${esc(b.date)} • ${esc(b.customer)}</div><button class="primary full" onclick="reopenBill('${esc(b.no)}','${esc(b.date)}')">बिल पहा / प्रिंट</button></div>`).join(''):'अजून बिले नाहीत.';
+ let cs={};bills.forEach(b=>{if(b.mobile||b.customer!=='रोख ग्राहक')cs[b.mobile||b.customer]={name:b.customer,mobile:b.mobile,count:(cs[b.mobile||b.customer]?.count||0)+1,spent:(cs[b.mobile||b.customer]?.spent||0)+b.total}});
+ $('customerList').innerHTML=Object.values(cs).length?Object.values(cs).map(c=>`<div style="padding:10px;border-bottom:1px solid #eee"><b>${esc(c.name)}</b><div class="muted">${esc(c.mobile||'मोबाईल नाही')} • ${c.count} बिले • ${money(c.spent)}</div></div>`).join(''):'ग्राहकांची माहिती बिल सेव्ह झाल्यावर येथे दिसेल.';
+}
+window.reopenBill=(no,date)=>{let b=bills.find(x=>x.no===no&&x.date===date);if(b){lastSaved=b;document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));showBill(b)}};
+document.querySelectorAll('nav button').forEach(btn=>btn.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('active'));btn.classList.add('active');document.querySelectorAll('main>section').forEach(s=>s.classList.add('hidden'));$(btn.dataset.tab).classList.remove('hidden');refresh()});
+setNo();renderCart();refresh();
+if('serviceWorker' in navigator && location.protocol.startsWith('http'))navigator.serviceWorker.register('./sw.js').catch(()=>{});
+</script>
+</body></html>
